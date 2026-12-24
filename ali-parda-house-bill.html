@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ali Parda House - Bill</title>
+<style>
+:root{--main:#7a1f3d;--soft:#f7eef1;--line:#ddd3d6;--ink:#231b1e;--mut:#75686c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#faf8f8;color:var(--ink);font-size:16px}
+header{background:var(--main);color:#fff;padding:14px 16px}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:640px;margin:auto}
+header h1{font-size:19px}
+header p{font-size:12px;opacity:.85;margin-top:2px}
+main{max-width:640px;margin:auto;padding:14px 14px 40px}
+h2{font-size:17px;margin:6px 0 10px}
+button{font:inherit;border:1px solid var(--main);background:#fff;color:var(--main);border-radius:10px;padding:11px 14px;min-height:44px;cursor:pointer}
+button.fill{background:var(--main);color:#fff;font-weight:600}
+button.lang{border-color:#fff;background:transparent;color:#fff;font-size:13px;white-space:nowrap}
+button.x{border:0;background:var(--soft);min-width:44px;padding:0}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cards button{text-align:left;min-height:96px;color:var(--ink);border-color:var(--line)}
+.cards b{display:block;color:var(--main);margin-bottom:4px}
+.cards small{color:var(--mut);font-size:13px}
+.row2[hidden]{display:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.head h3{font-size:16px;color:var(--main)}
+label{display:block;font-size:12px;color:var(--mut)}
+input,select{font:inherit;width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px;margin:3px 0 8px;background:#fff;color:var(--ink);min-width:0}
+.item{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.nums{display:grid;grid-template-columns:1fr 1.3fr 1.3fr auto;gap:8px;align-items:end}
+.nums .amt{font-weight:600;padding:10px 0;min-height:44px;margin:3px 0 8px;text-align:right;overflow-wrap:anywhere}
+.nums button{margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.sum{display:flex;justify-content:space-between;padding:4px 0}
+.sum.big{font-size:20px;font-weight:700;color:var(--main);border-top:2px solid var(--main);margin-top:6px;padding-top:8px}
+.note{font-size:13px;color:var(--mut);margin:10px 0}
+.stack{display:grid;gap:8px}
+#toast{position:fixed;left:14px;right:14px;bottom:14px;max-width:612px;margin:auto;background:#231b1e;color:#fff;padding:12px;border-radius:10px;font-size:14px;display:none}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>ALI PARDA HOUSE</h1><p>Hatti Gate, Bhimber, Azad Kashmir · 03100877954</p></div><button class="lang" id="lang"></button></div></header>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept=".pdf,application/pdf" hidden>
+<script>
+const SHOP={name:'ALI PARDA HOUSE',addr:'Hatti Gate, Bhimber, Azad Kashmir',phone:'03100877954'};
+const T={
+en:{newBill:'Which bill do you want to make?',import:'Import old bill',prices:'Price list',resume:'Continue last bill',
+ curtains:'Curtains',accessories:'Accessories',fitting:'Fitting service',
+ t1:'Curtains only',t2:'Accessories only',t3:'Fitting only',t4:'Curtains + Accessories',t5:'Curtains + Fitting',t6:'Accessories + Fitting',t7:'Full order',
+ d1:'Curtain pieces',d2:'Pipes, brackets, stoppers',d3:'Window or door fitting',d4:'No fitting',d5:'No accessories',d6:'No curtains',d7:'With rings, plugs and screws',
+ back:'Home',blinds:'Blinds',t8:'Blinds only',d8:'Roller, mini, zebra, vertical',rings:'Curtain rings',plugs:'Wall plugs and screws',windows:'Windows / doors',perRing:'Price of one ring',feet:'Feet',width:'Width (ft)',height:'Height (ft)',sqft:'sq ft',psqft:'Price / sq ft',blindType:'Blind type',choose:'Choose...',auto:'Counted automatically. You can change it.',needRing:'Choose the ring price and check the number of rings.',needSize:'Write width and height for each blind.',bill:'Bill',customer:'Customer name',phone:'Phone (optional)',address:'Address (optional)',date:'Date',
+ item:'Item name',place:'Window / door and place',qty:'Qty',rate:'Price',amount:'Amount',addItem:'+ Add item',add:'Add',remove:'Remove',
+ discount:'Discount',discountRs:'Discount (Rs)',subtotal:'Subtotal',total:'Total',
+ export:'Save bill (PDF)',share:'Share bill',needName:'Please write the customer name.',needItem:'Add at least one item with a name and price.',badRow:'Each filled row needs a name, quantity and price.',bigDisc:'Discount is more than the subtotal.',
+ saved:'Saved in Downloads: ',badFile:'This file has no bill data. Choose a PDF saved by this tool.',sure:'Remove this section and its items?',replace:'This will replace the unfinished bill. Continue?',
+ priceHelp:'Saved item names fill their price in the bill. You can still change it for each customer.',save:'Done',del:'Delete',thanks:'Thank you for your business!',updated:'Updated',noStore:'This browser cannot remember data. Open the file in Chrome.',latin:'Write in English letters. Urdu script will not print in the PDF.'},
+ur:{newBill:'Kaunsa bill banana hai?',import:'Purana bill kholein',prices:'Rate list',resume:'Pichla bill jari rakhein',
+ curtains:'Parday',accessories:'Saman',fitting:'Fitting service',
+ t1:'Sirf parday',t2:'Sirf saman',t3:'Sirf fitting',t4:'Parday + Saman',t5:'Parday + Fitting',t6:'Saman + Fitting',t7:'Mukammal order',
+ d1:'Pardon ke piece',d2:'Pipe, bracket, stopper',d3:'Khirki ya darwazay ki fitting',d4:'Fitting ke baghair',d5:'Saman ke baghair',d6:'Pardon ke baghair',d7:'Rings, plug aur screw ke sath',
+ back:'Wapas',blinds:'Blinds',t8:'Sirf blinds',d8:'Roller, mini, zebra, vertical',rings:'Parday ke rings',plugs:'Wall plug aur screw',windows:'Khirkiyan / darwazay',perRing:'Aik ring ki qeemat',feet:'Foot',width:'Chorai (ft)',height:'Lambai (ft)',sqft:'sq ft',psqft:'Qeemat / sq ft',blindType:'Blind ki qisam',choose:'Chunein...',auto:'Ginti khud hoti hai. Aap badal sakte hain.',needRing:'Ring ki qeemat chunein aur tadad check karein.',needSize:'Har blind ki chorai aur lambai likhein.',bill:'Bill',customer:'Gahak ka naam',phone:'Phone (marzi)',address:'Pata (marzi)',date:'Tareekh',
+ item:'Cheez ka naam',place:'Khirki / darwaza aur jagah',qty:'Tadad',rate:'Qeemat',amount:'Raqam',addItem:'+ Cheez shamil karein',add:'Shamil karein',remove:'Hatayein',
+ discount:'Riayat',discountRs:'Riayat (Rs)',subtotal:'Jama',total:'Kul raqam',
+ export:'Bill save karein (PDF)',share:'Bill bhejein',needName:'Gahak ka naam likhein.',needItem:'Kam az kam aik cheez naam aur qeemat ke sath likhein.',badRow:'Har bhari hui line mein naam, tadad aur qeemat likhein.',bigDisc:'Riayat jama raqam se zyada hai.',
+ saved:'Downloads mein save ho gaya: ',badFile:'Is file mein bill ka data nahi. Is tool se bani PDF chunein.',sure:'Yeh hissa aur is ki cheezein hata dein?',replace:'Na-mukammal bill khatam ho jayega. Jari rakhein?',
+ priceHelp:'Rate list wali cheez ka naam likhein to qeemat khud aa jayegi. Har gahak ke liye badal bhi sakte hain.',save:'Ho gaya',del:'Mitayein',thanks:'Shukriya! Dobara tashreef layein.',updated:'Tabdeeli',noStore:'Yeh browser data yaad nahi rakh sakta. File Chrome mein kholein.',latin:'English huroof mein likhein. Urdu rasm-ul-khat PDF mein print nahi hoga.'}};
+const SECTIONS=['curtains','blinds','accessories','fitting'];
+const BLINDS=['Roller Blind','Mini Blinds','Zebra Blinds','Vertical Blind'];
+const RING_PRICES=[50,60,75,90], RINGS_PER_CURTAIN=10, PLUG_PRICE=50;
+const TYPES=[['curtains'],['accessories'],['fitting'],['curtains','accessories'],['curtains','fitting'],['accessories','fitting'],SECTIONS,['blinds']];
+const CARD_ORDER=[0,7,1,2,3,4,5,6];
+
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let lang=store.get('aph_lang','en');
+const DEFAULTS=[['curtains','Curtain',''],['curtains','Jali (sheer curtain)',''],...BLINDS.map(n=>['blinds',n,'']),
+ ['accessories','Pipe (light)','55'],['accessories','Pipe (heavy)','80'],['accessories','Bracket',''],['accessories','Stopper',''],['accessories','Tie Hook',''],
+ ['fitting','Window fitting',''],['fitting','Door fitting','']].map(([cat,name,rate])=>({cat,name,rate}));
+let prices=store.get('aph_prices',null)||DEFAULTS;
+if(store.get('aph_prices_v',1)<2){
+ // keep the shop's own prices, add only what is new
+ prices=prices.filter(p=>!(p.cat==='accessories'&&p.name==='Pipe'&&p.rate===''));
+ for(const d of DEFAULTS)if(!prices.some(p=>p.cat===d.cat&&p.name.toLowerCase()===d.name.toLowerCase()))prices.push({...d});
+ store.set('aph_prices',prices);store.set('aph_prices_v',2);
+}
+let bill=store.get('aph_draft',null), view='home';
+const t=k=>T[lang][k];
+const $=s=>document.querySelector(s);
+
+function h(tag,props,...kids){
+ const e=document.createElement(tag);
+ for(const k in props||{}){ if(k.startsWith('on'))e.addEventListener(k.slice(2),props[k]); else if(k in e && k!=='list')e[k]=props[k]; else e.setAttribute(k,props[k]); }
+ for(const c of kids.flat()) if(c!==null&&c!==false) e.append(c);
+ return e;
+}
+function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4500)}
+const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?n:0};
+const round=n=>Math.round(n*100)/100;
+const money=n=>'Rs '+round(n).toLocaleString('en-PK',{maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const nice=ms=>{const d=new Date(ms);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const filled=r=>r.name.trim()!==''||r.rate!=='';
+const isPipe=(s,r)=>s==='accessories'&&/pipe/i.test(r.name);
+const sqft=r=>round(num(r.w)*num(r.h));
+const amountOf=(s,r)=>round(num(r.qty)*num(r.rate)*(s==='blinds'?sqft(r):1));
+const rowsOf=(b,s)=>(b.sections[s]||[]).filter(filled);
+const countOf=(b,s)=>rowsOf(b,s).reduce((a,r)=>a+num(r.qty),0);
+const EXTRA={curtains:'rings',fitting:'plugs'};
+const autoQty=(b,key)=>key==='rings'?countOf(b,'curtains')*RINGS_PER_CURTAIN:countOf(b,'fitting');
+const extraQty=(b,key)=>b[key].qty===null?autoQty(b,key):num(b[key].qty);
+const extraOn=(b,s)=>!!(EXTRA[s]&&b.sections[s]&&b[EXTRA[s]]);
+const extraAmount=(b,key)=>round(extraQty(b,key)*num(b[key].rate));
+const newExtra=key=>({qty:null,rate:key==='plugs'?String(PLUG_PRICE):''});
+function totals(b){
+ let sub=0;
+ for(const s of SECTIONS){
+  for(const r of b.sections[s]||[])sub+=amountOf(s,r);
+  if(extraOn(b,s))sub+=extraAmount(b,EXTRA[s]);
+ }
+ sub=round(sub);
+ const disc=b.discount===null?0:round(num(b.discount));
+ return {sub,disc,total:round(Math.max(0,sub-disc))};
+}
+const blank=s=>s==='blinds'?{name:'',w:'',h:'',qty:'1',rate:''}:{name:'',qty:'1',rate:''};
+function saveDraft(){store.set('aph_draft',bill)}
+
+function render(){
+ $('#lang').textContent=lang==='en'?'Roman Urdu':'English';
+ const app=$('#app');app.replaceChildren();
+ ({home:renderHome,bill:renderBill,prices:renderPrices})[view](app);
+}
+function go(v){view=v;render();scrollTo(0,0)}
+
+function renderHome(app){
+ app.append(h('h2',null,t('newBill')),
+  h('div',{className:'cards'},CARD_ORDER.map(i=>h('button',{onclick:()=>newBill(TYPES[i])},h('b',null,t('t'+(i+1))),h('small',null,t('d'+(i+1)))))),
+  h('div',{className:'row2'},h('button',{onclick:()=>$('#file').click()},t('import')),h('button',{onclick:()=>go('prices')},t('prices'))),
+  h('div',{className:'row2',style:'grid-template-columns:1fr',hidden:!bill},h('button',{className:'fill',onclick:()=>go('bill')},t('resume')+(bill&&bill.customer?': '+bill.customer:''))));
+}
+const hasData=()=>bill&&!bill.exported&&(bill.customer||SECTIONS.some(s=>(bill.sections[s]||[]).some(filled)));
+function newBill(secs){
+ if(hasData()&&!confirm(t('replace')))return;
+ bill={customer:'',phone:'',address:'',created:Date.now(),updated:null,discount:null,sections:{},exported:false};
+ secs.forEach(s=>bill.sections[s]=[blank(s)]);
+ bill.full=secs===SECTIONS;
+ bill.rings=bill.full?newExtra('rings'):null;
+ bill.plugs=secs.includes('fitting')?newExtra('plugs'):null;
+ saveDraft();go('bill');
+}
+
+function field(label,key){
+ return h('label',null,t(label),h('input',{value:bill[key],type:key==='phone'?'tel':'text',oninput:e=>{bill[key]=e.target.value;bill.exported=false;saveDraft()}}));
+}
+function renderBill(app){
+ const sums=h('div',{className:'box'});
+ const amounts=[];
+ function refresh(){
+  amounts.forEach(f=>f());
+  const x=totals(bill);
+  sums.replaceChildren(
+   h('div',{className:'sum'},h('span',null,t('subtotal')),h('span',null,money(x.sub))),
+   bill.discount===null?h('button',{onclick:()=>{bill.discount='';changed();render()}},'+ '+t('discount'))
+    :h('div',null,h('div',{className:'sum'},h('span',null,t('discount')),h('span',null,'- '+money(x.disc))),''),
+   h('div',{className:'sum big'},h('span',null,t('total')),h('span',null,money(x.total))));
+ }
+ function changed(){bill.exported=false;saveDraft()}
+
+ app.append(h('div',{className:'head'},h('button',{onclick:()=>go('home')},'← '+t('back')),h('span',{className:'note'},t('date')+': '+nice(bill.created))),
+  h('div',{className:'box'},field('customer','customer'),field('phone','phone'),field('address','address'),h('div',{className:'note'},t('latin'))));
+
+ const numInput=(value,oninput)=>h('input',{type:'number',inputMode:'decimal',min:'0',value,oninput});
+ const bind=(r,k)=>numInput(r[k],e=>{r[k]=e.target.value;changed();refresh()});
+ const priceFor=(s,name)=>prices.find(p=>p.cat===s&&p.name.toLowerCase()===name.trim().toLowerCase());
+ function pick(s,p){
+  let r=bill.sections[s].find(r=>!filled(r));
+  if(!r){r=blank(s);bill.sections[s].push(r)}
+  r.name=p.name;r.rate=p.rate;changed();render();
+ }
+ function extraBox(key){
+  const x=bill[key],qty=numInput(x.qty===null?autoQty(bill,key):x.qty,e=>{x.qty=e.target.value;changed();refresh()});
+  const rate=bind(x,'rate'),amt=h('div',{className:'amt'});
+  amounts.push(()=>{if(x.qty===null)qty.value=autoQty(bill,key);amt.textContent=money(extraAmount(bill,key))});
+  return h('div',{className:'item'},
+   h('div',{className:'head'},h('b',null,t(key)),
+    key==='rings'&&bill.full?null:h('button',{onclick:()=>{bill[key]=null;changed();render()}},t('remove'))),
+   key==='rings'?h('div',null,h('label',null,t('perRing')),h('div',{className:'chips'},RING_PRICES.map(v=>
+    h('button',{className:num(x.rate)===v?'fill':'',onclick:()=>{x.rate=String(v);changed();render()}},'Rs '+v)))):null,
+   h('div',{className:'nums',style:'grid-template-columns:1fr 1.3fr 1.3fr'},
+    h('label',null,t(key==='rings'?'qty':'windows'),qty),h('label',null,t('rate'),rate),h('label',null,t('amount'),amt)),
+   h('div',{className:'note'},t('auto')));
+ }
+
+ SECTIONS.filter(s=>bill.sections[s]).forEach(s=>{
+  const list=h('datalist',{id:'dl-'+s},prices.filter(p=>p.cat===s&&p.name).map(p=>h('option',{value:p.name})));
+  const box=h('div',{className:'box'},list,h('div',{className:'head'},h('h3',null,t(s)),
+   h('button',{onclick:()=>{if(bill.sections[s].some(filled)&&!confirm(t('sure')))return;delete bill.sections[s];changed();render()}},t('remove'))));
+  if(s!=='blinds')box.append(h('div',{className:'chips'},prices.filter(p=>p.cat===s&&p.name).map(p=>h('button',{onclick:()=>pick(s,p)},'+ '+p.name))));
+  bill.sections[s].forEach((r,i)=>{
+   const rate=bind(r,'rate');
+   const qtyText=h('span'),setQtyText=()=>qtyText.textContent=t(isPipe(s,r)?'feet':'qty');
+   setQtyText();
+   const fill=()=>{const p=priceFor(s,r.name);if(p&&p.rate!==''){r.rate=p.rate;rate.value=p.rate}setQtyText();changed();refresh()};
+   let name;
+   if(s==='blinds'){
+    const options=[...new Set([...BLINDS,...prices.filter(p=>p.cat===s&&p.name).map(p=>p.name),r.name].filter(Boolean))];
+    name=h('select',{onchange:e=>{r.name=e.target.value;r.rate='';rate.value='';fill()}},h('option',{value:''},t('choose')),options.map(n=>h('option',{value:n},n)));
+    name.value=r.name;
+   }else name=h('input',{value:r.name,list:'dl-'+s,oninput:e=>{r.name=e.target.value;fill()}});
+   const amt=h('div',{className:'amt'});amounts.push(()=>amt.textContent=money(amountOf(s,r)));
+   const item=h('div',{className:'item'},h('label',null,t(s==='fitting'?'place':s==='blinds'?'blindType':'item'),name));
+   if(s==='blinds'){
+    const area=h('div',{className:'note'});amounts.push(()=>area.textContent=`${num(r.w)} x ${num(r.h)} ft = ${sqft(r)} ${t('sqft')}`);
+    item.append(h('div',{className:'nums',style:'grid-template-columns:1fr 1fr'},h('label',null,t('width'),bind(r,'w')),h('label',null,t('height'),bind(r,'h'))),area);
+   }
+   item.append(h('div',{className:'nums'},
+    h('label',null,qtyText,bind(r,'qty')),
+    h('label',null,t(s==='blinds'?'psqft':'rate'),rate),
+    h('label',null,t('amount'),amt),
+    h('button',{className:'x','aria-label':t('del'),onclick:()=>{bill.sections[s].splice(i,1);changed();render()}},'✕')));
+   box.append(item);
+  });
+  box.append(h('button',{onclick:()=>{bill.sections[s].push(blank(s));changed();render()}},t('addItem')));
+  const key=EXTRA[s];
+  if(key)box.append(bill[key]?extraBox(key):h('div',{className:'item'},h('button',{onclick:()=>{bill[key]=newExtra(key);changed();render()}},'+ '+t(key))));
+  app.append(box);
+ });
+
+ app.append(h('div',{className:'chips'},SECTIONS.filter(s=>!bill.sections[s]).map(s=>
+  h('button',{onclick:()=>{bill.sections[s]=[blank(s)];if(s==='fitting')bill.plugs=newExtra('plugs');if(s==='curtains'&&bill.full)bill.rings=newExtra('rings');changed();render()}},'+ '+t('add')+': '+t(s)))));
+
+ if(bill.discount!==null) app.append(h('div',{className:'box'},
+  h('label',null,t('discountRs'),h('input',{type:'number',inputMode:'decimal',min:'0',value:bill.discount,oninput:e=>{bill.discount=e.target.value;changed();refresh()}})),
+  h('button',{onclick:()=>{bill.discount=null;changed();render()}},t('remove'))));
+
+ app.append(sums,h('div',{className:'stack'},
+  h('button',{className:'fill',onclick:()=>exportBill(false)},t('export')),
+  navigator.canShare?h('button',{onclick:()=>exportBill(true)},t('share')):null));
+ refresh();
+}
+
+function renderPrices(app){
+ const save=()=>{if(!store.set('aph_prices',prices))toast(t('noStore'))};
+ app.append(h('div',{className:'head'},h('h2',null,t('prices')),h('button',{className:'fill',onclick:()=>{save();go('home')}},t('save'))),h('p',{className:'note'},t('priceHelp')));
+ SECTIONS.forEach(s=>{
+  const box=h('div',{className:'box'},h('div',{className:'head'},h('h3',null,t(s))));
+  prices.forEach((p,i)=>{ if(p.cat!==s)return;
+   box.append(h('div',{className:'nums',style:'grid-template-columns:2fr 1fr auto'},
+    h('label',null,t('item'),h('input',{value:p.name,oninput:e=>{p.name=e.target.value;save()}})),
+    h('label',null,t('rate'),h('input',{type:'number',inputMode:'decimal',min:'0',value:p.rate,oninput:e=>{p.rate=e.target.value;save()}})),
+    h('button',{className:'x','aria-label':t('del'),onclick:()=>{prices.splice(i,1);save();render()}},'✕')));
+  });
+  box.append(h('button',{onclick:()=>{prices.push({cat:s,name:'',rate:''});render()}},t('addItem')));
+  app.append(box);
+ });
+}
+
+/* ---------- PDF ---------- */
+const clean=s=>String(s).replace(/[^\x20-\x7e\xa0-\xff]/g,'?');
+function width(s,size){
+ let w=0;for(const c of s)w+=/[ijl.,:;'|!I ]/.test(c)?280:/[frt()\-]/.test(c)?340:/[mwMW]/.test(c)?860:/[A-Z]/.test(c)?690:556;
+ return w*size/1000;
+}
+function wrap(s,size,max){
+ const out=[];let line='';
+ for(let word of clean(s).split(/\s+/)){
+  if(line&&width(line+' '+word,size)>max){out.push(line);line=''}
+  while(width(word,size)>max){let n=word.length-1;while(n>1&&width(word.slice(0,n),size)>max)n--;out.push(word.slice(0,n));word=word.slice(n)}
+  line=line?line+' '+word:word;
+ }
+ out.push(line);return out;
+}
+function makePDF(b){
+ const pages=[];let ops,y;
+ const RED='0.478 0.122 0.239',BLACK='0.14 0.11 0.12';
+ const text=(s,x,yy,size=10,bold=false,color=BLACK,right=false)=>{
+  s=clean(s);if(right)x-=width(s,size);
+  ops.push(`BT /F${bold?2:1} ${size} Tf ${color} rg ${x.toFixed(2)} ${yy.toFixed(2)} Td (${s.replace(/[\\()]/g,'\\$&')}) Tj ET`);
+ };
+ const rect=(x,yy,w,hh,color)=>ops.push(`${color} rg ${x} ${yy} ${w} ${hh} re f`);
+ const page=()=>{ops=[];pages.push(ops);y=800};
+ const need=n=>{if(y-n<50){page();return true}return false};
+ page();
+ rect(0,752,595,90,RED);
+ text(SHOP.name,40,803,24,true,'1 1 1');
+ text(SHOP.addr,40,783,11,false,'1 1 1');
+ text('Phone: '+SHOP.phone,40,767,11,false,'1 1 1');
+ y=728;
+ text(t('customer')+':',40,y,9);
+ text(t('date')+': '+nice(b.created),555,y,9,false,BLACK,true);
+ if(b.updated)text(t('updated')+': '+nice(b.updated),555,y-14,9,false,BLACK,true);
+ y-=16;
+ for(const l of wrap(b.customer,13,320)){text(l,40,y,13,true);y-=16}
+ if(b.phone){text(b.phone,40,y,10);y-=14}
+ if(b.address)for(const l of wrap(b.address,10,400)){text(l,40,y,10);y-=14}
+ y-=14;
+ for(const s of SECTIONS){
+  const rows=rowsOf(b,s).map(r=>({
+    name:s==='blinds'?`${r.name} (${num(r.w)} x ${num(r.h)} ft = ${sqft(r)} sq ft)`:r.name,
+    qty:num(r.qty)+(isPipe(s,r)?' ft':''),rate:money(num(r.rate))+(s==='blinds'?'/sq ft':''),amount:amountOf(s,r)}));
+  const key=EXTRA[s];
+  if(extraOn(b,s)&&extraQty(b,key))rows.push({name:t(key),qty:String(extraQty(b,key)),rate:money(num(b[key].rate)),amount:extraAmount(b,key)});
+  if(!rows.length)continue;
+  const header=()=>{
+   text(t(s),40,y,12,true,RED);y-=22;
+   rect(40,y-4,515,18,'0.969 0.933 0.945');
+   text(t(s==='fitting'?'place':'item'),46,y+1,9,true);
+   text(t('qty'),370,y+1,9,true,BLACK,true);text(t('rate'),460,y+1,9,true,BLACK,true);text(t('amount'),549,y+1,9,true,BLACK,true);
+   y-=20;
+  };
+  need(80);header();
+  for(const r of rows){
+   const lines=wrap(r.name,10,270);
+   if(need(lines.length*13+8))header();
+   text(r.qty,370,y,10,false,BLACK,true);
+   text(r.rate,460,y,10,false,BLACK,true);
+   text(money(r.amount),549,y,10,false,BLACK,true);
+   for(const l of lines){text(l,46,y,10);y-=13}
+   rect(40,y+5,515,0.5,'0.85 0.82 0.83');y-=8;
+  }
+  y-=10;
+ }
+ need(100);
+ const x=totals(b);
+ if(x.disc){
+  text(t('subtotal'),350,y,11);text(money(x.sub),549,y,11,false,BLACK,true);y-=17;
+  text(t('discount'),350,y,11);text('- '+money(x.disc),549,y,11,false,BLACK,true);y-=17;
+ }
+ rect(345,y+8,210,1.5,RED);y-=12;
+ text(t('total'),350,y,14,true,RED);text(money(x.total),549,y,14,true,RED,true);y-=40;
+ text(t('thanks'),40,y,10,false,RED);
+
+ // bill data travels inside the PDF so it can be imported again
+ const data=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({v:2,lang,bill:b}))));
+ const objs=['<< /Type /Catalog /Pages 2 0 R >>','',
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+ const kids=[];
+ for(const p of pages){
+  const c=p.join('\n'),n=objs.length+1;
+  kids.push(n+' 0 R');
+  objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${n+1} 0 R >>`,
+   `<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
+ }
+ objs[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;
+ let pdf='%PDF-1.4\n%APHBILL:'+data+'\n';const off=[];
+ objs.forEach((o,i)=>{off.push(pdf.length);pdf+=`${i+1} 0 obj\n${o}\nendobj\n`});
+ const xref=pdf.length;
+ pdf+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
+ pdf+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+ return Uint8Array.from(pdf,c=>c.charCodeAt(0));
+}
+
+function fileName(customer,ms){
+ const d=new Date(ms),name=customer.trim().replace(/[\\\/:*?"<>|.]+/g,'').replace(/\s+/g,'-').slice(0,50)||'Customer';
+ return `${name}_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}.pdf`;
+}
+function problem(){
+ if(!bill.customer.trim())return t('needName');
+ const rows=SECTIONS.flatMap(s=>bill.sections[s]||[]).filter(filled);
+ if(!rows.length)return t('needItem');
+ if(rows.some(r=>!r.name.trim()||!num(r.qty)||r.rate===''||!(Number(r.rate)>=0)))return t('badRow');
+ if(rowsOf(bill,'blinds').some(r=>!num(r.w)||!num(r.h)))return t('needSize');
+ if(extraOn(bill,'curtains')&&(countOf(bill,'curtains')||bill.full===false)&&(!extraQty(bill,'rings')||!num(bill.rings.rate)))return t('needRing');
+ const x=totals(bill);if(x.disc>x.sub)return t('bigDisc');
+}
+async function exportBill(share){
+ const bad=problem();if(bad)return toast(bad);
+ const now=Date.now();
+ if(bill.imported)bill.updated=now;
+ const name=fileName(bill.customer,now);
+ const file=new File([makePDF(bill)],name,{type:'application/pdf'});
+ if(share&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:name})}catch(e){if(e.name==='AbortError')return;return download(file)}
+ }else download(file);
+ bill.exported=true;saveDraft();
+}
+function download(file){
+ const url=URL.createObjectURL(file),a=h('a',{href:url,download:file.name});
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ toast(t('saved')+file.name);
+}
+
+function readBill(textIn){
+ const m=textIn.match(/%APHBILL:([A-Za-z0-9+\/=]+)/);if(!m)throw 0;
+ const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));
+ const b=d.bill,str=v=>v==null?'':String(v);
+ if((d.v!==1&&d.v!==2)||!b||!b.sections)throw 0;
+ const sections={};
+ for(const s of SECTIONS)if(Array.isArray(b.sections[s]))sections[s]=b.sections[s].map(r=>({name:str(r.name),qty:str(r.qty),rate:str(r.rate),...(s==='blinds'?{w:str(r.w),h:str(r.h)}:{})}));
+ const extra=x=>x?{qty:x.qty==null?null:str(x.qty),rate:str(x.rate)}:null;
+ return {lang:d.lang==='ur'?'ur':'en',bill:{full:!!b.full,rings:extra(b.rings),plugs:extra(b.plugs),customer:str(b.customer),phone:str(b.phone),address:str(b.address),created:Number(b.created)||Date.now(),
+  updated:Number(b.updated)||null,discount:b.discount==null?null:str(b.discount),sections,imported:true,exported:true}};
+}
+$('#file').addEventListener('change',async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ let d;try{d=readBill(await f.text())}catch(err){return toast(t('badFile'))}
+ if(hasData()&&!confirm(t('replace')))return;
+ bill=d.bill;lang=d.lang;store.set('aph_lang',lang);saveDraft();go('bill');
+});
+$('#lang').addEventListener('click',()=>{lang=lang==='en'?'ur':'en';store.set('aph_lang',lang);render()});
+render();
+</script>
+</body>
+</html>

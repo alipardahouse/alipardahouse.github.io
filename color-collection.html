@@ -1,0 +1,144 @@
+<div class="aph-cc">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+.aph-cc,.aph-view{--aph-dark:#1C1209;--aph-gold:#C9A96E;--aph-cream:#F5F0E8;font-family:'DM Sans',sans-serif;color:var(--aph-dark);box-sizing:border-box}
+.aph-cc *,.aph-view *{box-sizing:border-box}
+.aph-cc{background:var(--aph-cream);padding:0 0 30px}
+.aph-head{background:var(--aph-dark);color:var(--aph-cream);text-align:center;padding:36px 16px}
+.aph-head h2{font:700 36px 'Cormorant Garamond',serif;color:var(--aph-gold);margin:0 0 6px}
+.aph-head p{margin:0}
+.aph-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:18px 12px}
+.aph-cc .aph-chip,.aph-view .aph-btn{border:1px solid var(--aph-gold);background:#fff;color:var(--aph-dark);border-radius:30px;padding:9px 16px;font:500 13px 'DM Sans',sans-serif;cursor:pointer;text-decoration:none;transition:.25s}
+.aph-cc .aph-chip.on,.aph-cc .aph-chip:hover{background:var(--aph-dark);color:var(--aph-gold)}
+.aph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;padding:0 14px;max-width:1200px;margin:auto}
+.aph-cc .aph-card,.aph-cc .aph-card:hover{display:block;width:100%;padding:0;background:#fff;color:var(--aph-dark);border:1px solid #1c12091f;border-radius:10px;overflow:hidden;cursor:pointer;transition:.3s}
+.aph-cc .aph-card:hover{transform:translateY(-4px);box-shadow:0 10px 22px #1c120933}
+.aph-face{display:block;height:190px}
+.aph-card b{display:block;padding:10px;font:700 19px 'Cormorant Garamond',serif}
+.aph-note{text-align:center;font-size:12px;margin:22px 14px 0;opacity:.75}
+.aph-view{display:none;position:fixed;inset:0;z-index:999999;flex-direction:column;justify-content:flex-end;align-items:center;padding:14px}
+.aph-view.open{display:flex}
+.aph-view .aph-close{position:absolute;top:14px;right:14px;font-size:24px;line-height:1}
+.aph-panel{background:#F5F0E8f2;border-radius:18px;padding:16px;text-align:center;width:100%;max-width:520px;box-shadow:0 8px 30px #0005}
+.aph-panel h3{font:700 30px 'Cormorant Garamond',serif;margin:0;color:var(--aph-dark)}
+.aph-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
+.aph-view .aph-var{background:none;border:0;padding:0;color:var(--aph-dark);font:500 11px 'DM Sans',sans-serif;cursor:pointer}
+.aph-var i{display:block;width:46px;height:46px;border-radius:50%;margin:0 auto 6px;border:3px solid #fff;box-shadow:0 0 0 1px #0003}
+.aph-var.on i{box-shadow:0 0 0 3px var(--aph-dark)}
+.aph-sim{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:6px 0 12px;max-height:26vh;overflow:auto;padding:4px}
+.aph-sim i{width:34px;height:34px}
+.aph-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media(max-width:600px){.aph-grid{grid-template-columns:repeat(2,1fr);gap:10px;padding:0 10px}.aph-cc .aph-face{height:150px}.aph-head h2{font-size:29px}.aph-chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}.aph-chip{flex:none}}
+</style>
+
+<div class="aph-head">
+  <h2>Curtain Color Collection</h2>
+  <p><span id="aphCount"></span> shades from white to black. Tap a color to see it full screen.</p>
+</div>
+<div class="aph-chips" id="aphChips"></div>
+<div class="aph-grid" id="aphGrid"></div>
+<p class="aph-note">Colors can look different on each screen. Please confirm your choice with a real fabric sample.</p>
+
+<div class="aph-view" id="aphView">
+  <button class="aph-btn aph-close" id="aphClose" aria-label="Close">&times;</button>
+  <div class="aph-panel">
+    <h3 id="aphName"></h3>
+    <small id="aphCode"></small>
+    <div class="aph-row" id="aphRow"></div>
+    <div id="aphSimBox"><small>Similar colors</small><div class="aph-sim" id="aphSim"></div></div>
+    <div class="aph-acts">
+      <a class="aph-btn" id="aphWa" target="_blank" rel="noopener">Ask on WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+var data={
+ "White": "Pure White ffffff,Snow fffafa,Ivory fffff0,Pearl f8f6f0,Milk White fdfff5,Off White faf9f6,Floral White fffaf0,Ghost White f8f8ff,Alabaster f2f0e6,Chalk f4f4ee,Linen faf0e6",
+ "Cream & Beige": "Cream fffdd0,Beige f5f5dc,Vanilla f3e5ab,Champagne f7e7ce,Eggshell f0ead6,Almond efdecd;Sand d8c3a5,Khaki c3b091,Biscuit d9b99b",
+ "Yellow": "Yellow ffe100,Lemon fff44f,Canary ffef00;Mustard e1ad01,Golden d4af37,Honey eba937,Sunflower ffc512,Saffron f4c430,Amber ffbf00;Butter fbe790",
+ "Orange": "Orange ff7f11,Tangerine f28500,Pumpkin ff7518;Peach ffcba4,Apricot fbceb1;Coral ff7f50;Rust b7410e,Burnt Orange cc5500;Terracotta cc6b49;Copper b87333",
+ "Red": "Red d61a1a,Crimson dc143c,Scarlet ff2400,Cherry d2042d,Vermilion e34234;Maroon 800000,Burgundy 800020,Ruby 9b111e;Wine 722f37;Brick cb4154",
+ "Pink": "Pink ff8fab;Baby Pink f4c2c2,Tea Pink f4a7b0;Rose e75480;Blush de8f93,Dusty Rose c08081;Hot Pink ff3c96,Magenta d6247a,Fuchsia e0218a;Salmon fa8072",
+ "Purple": "Purple 7d2e8d;Lavender b57edc,Amethyst 9966cc;Lilac c8a2c8,Mauve b784a7;Violet 8f00ff;Plum 8e4585;Orchid da70d6;Grape 6f2da8;Eggplant 614051",
+ "Blue": "Blue 1f5fd0,Royal Blue 4169e1,Cobalt 0047ab,Denim 1560bd,Sapphire 0f52ba;Sky Blue 87ceeb,Baby Blue 89cff0;Navy 000080;Steel Blue 4682b4;Indigo 3f2a8c",
+ "Teal & Aqua": "Teal 008080,Peacock 005f69,Lagoon 017987;Turquoise 30d5c8,Aqua 4fe3e3,Firozi 1ab5b0;Cyan 00b7eb;Sea Blue 006994;Aquamarine 7fffd4;Petrol 1f5f6b",
+ "Green": "Green 228b22;Mint 98e6b3;Olive 808000;Emerald 148f5c;Bottle Green 006a4e,Forest 1e4d2b;Lime a4d321;Sage 9caf88;Pistachio 93c572;Parrot Green 57c84d",
+ "Brown": "Brown 8b4513,Cinnamon a0522d;Chocolate 5c3317,Coffee 6f4e37,Walnut 5d432c,Mahogany 6a2e1f;Mocha 967969;Caramel af6e4d;Tan d2b48c,Camel c19a6b",
+ "Grey": "Grey 808080,Slate 708090,Smoke 848884,Stone 928e85,Pewter 8e9294,Dove Grey a9a6a2;Silver c0c0c0,Ash b2beb5;Graphite 505356,Gunmetal 2a3439",
+ "Black": "Black 000000,Jet Black 0a0a0a,Obsidian 0b1215,Raven 17181c,Coal 22211f;Onyx 353839,Charcoal 36454f,Ebony 2f2a24;Ink 1a1b2e,Midnight 101230"
+};
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var e=document.createElement(tag);e.className=cls||'';if(text)e.textContent=text;return e}
+function rgb(h){return [0,2,4].map(function(i){return parseInt(h.substr(i,2),16)})}
+function mix(h,to,t){return '#'+rgb(h).map(function(v){return ('0'+Math.round(v+(to-v)*t).toString(16)).slice(-2)}).join('')}
+function shades(name,h){
+  var c=rgb(h),l=(Math.max.apply(null,c)+Math.min.apply(null,c))/510;
+  if(l>0.82) return [[name,mix(h,0,0)],['Soft '+name,mix(h,0,.05)],['Shaded '+name,mix(h,0,.1)],['Deep '+name,mix(h,0,.17)]];
+  if(l<0.22) return [['Light '+name,mix(h,255,.3)],['Soft '+name,mix(h,255,.2)],['Rich '+name,mix(h,255,.1)],[name,mix(h,0,0)]];
+  return [['Pale '+name,mix(h,255,.5)],['Light '+name,mix(h,255,.25)],[name,mix(h,0,0)],['Deep '+name,mix(h,0,.28)]];
+}
+var grid=$('aphGrid'),view=$('aphView'),cards=[],family='All',group,total=0;
+document.body.appendChild(view);
+
+Object.keys(data).forEach(function(fam){
+  data[fam].split(';').forEach(function(set){
+    var members=set.split(',').map(function(item){
+      var at=item.lastIndexOf(' '),name=item.slice(0,at),list=shades(name,item.slice(at+1));
+      total+=list.length;
+      return {name:name,list:list,main:list.findIndex(function(s){return s[0]===name})};
+    });
+    var first=members[0],card=el('button','aph-card'),face=el('span','aph-face');
+    face.style.backgroundColor=first.list[first.main][1];
+    card.appendChild(face);card.appendChild(el('b','',first.name));
+    card.onclick=function(){open(members,0)};
+    grid.appendChild(card);
+    cards.push({el:card,fam:fam});
+  });
+});
+$('aphCount').textContent=total;
+
+function filter(){
+  cards.forEach(function(c){c.el.style.display=(family==='All'||c.fam===family)?'':'none'});
+}
+['All'].concat(Object.keys(data)).forEach(function(fam){
+  var b=el('button','aph-chip'+(fam==='All'?' on':''),fam);
+  b.onclick=function(){
+    family=fam;
+    [].forEach.call($('aphChips').children,function(x){x.classList.toggle('on',x===b)});
+    filter();
+  };
+  $('aphChips').appendChild(b);
+});
+
+function circle(label,color,on,click){
+  var b=el('button','aph-var'+(on?' on':'')),dot=el('i');dot.style.backgroundColor=color;
+  b.appendChild(dot);b.appendChild(document.createTextNode(label));b.onclick=click;return b;
+}
+function show(m,i){
+  var s=group[m].list[i];
+  view.style.backgroundColor=s[1];
+  $('aphName').textContent=s[0];
+  $('aphCode').textContent='Color code: '+s[1].toUpperCase();
+  $('aphWa').href='https://wa.me/923458584520?text='+encodeURIComponent('Hello Ali Parda House! I am interested in curtains in '+s[0]+' ('+s[1].toUpperCase()+').');
+  $('aphRow').textContent='';$('aphSim').textContent='';
+  group[m].list.forEach(function(x,n){$('aphRow').appendChild(circle(x[0],x[1],n===i,function(){show(m,n)}))});
+  $('aphSimBox').hidden=group.length<2;
+  group.forEach(function(g,n){$('aphSim').appendChild(circle(g.name,g.list[g.main][1],n===m,function(){show(n,g.main)}))});
+}
+function open(members,m){
+  group=members;
+  show(m,members[m].main);
+  view.classList.add('open');
+  document.body.style.overflow='hidden';
+  history.pushState({aphColor:1},'');
+}
+function hide(){view.classList.remove('open');document.body.style.overflow=''}
+$('aphClose').onclick=function(){history.back()};
+window.addEventListener('popstate',function(){if(view.classList.contains('open'))hide()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&view.classList.contains('open'))history.back()});
+})();
+</script>
+</div>

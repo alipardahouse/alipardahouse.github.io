@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Days left</title>
+<style>
+:root{--bg:#fbf6f7;--soft:#80606b;--rose:#a3244f;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#22101a;--soft:#c5a5b0;--rose:#f08aab;color-scheme:dark}}
+body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;font-family:Georgia,serif;background:var(--bg);color:var(--soft)}
+#d{font-size:clamp(5rem,30vw,11rem);color:var(--rose);line-height:1}
+p{font-size:1.5rem;margin:8px 0 0}
+</style>
+</head>
+<body>
+<div id="d"></div>
+<p>days</p>
+<script>
+function tick() {
+  const n = new Date();
+  // calendar days from today to 27 September 2031
+  const days = (Date.UTC(2031, 8, 27) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000;
+  document.getElementById("d").textContent = Math.max(0, days);
+}
+tick();
+setInterval(tick, 60000);
+</script>
+</body>
+</html>

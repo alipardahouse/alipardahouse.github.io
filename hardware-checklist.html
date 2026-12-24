@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware Checklist</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#f2f0ee}
+main{height:100vh;height:100dvh;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(6,minmax(0,1fr));gap:6px;padding:6px}
+@media (orientation:landscape){main{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}}
+button{position:relative;display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0;overflow:hidden;border:2px solid #ddd8d4;border-radius:12px;background:#fff;padding:3px;font-family:system-ui,sans-serif;color:#222;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button svg,button img{flex:1;min-height:0;width:100%;object-fit:contain;pointer-events:none}
+b{font-family:'Jameel Noori Nastaleeq','Jameel Noori Nastaleeq Regular','Noto Nastaliq Urdu',serif;font-weight:400;font-size:clamp(14px,2.5vh,22px);line-height:1.9;white-space:nowrap}
+small{font-size:clamp(9px,1.4vh,12px);color:#777;line-height:1.2;white-space:nowrap}
+button.on{background:#dcf3e1;border-color:#22903f}
+button.on::after{content:"✓";position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:#22903f;color:#fff;font:bold 16px/24px sans-serif}
+#reset{grid-column:span 2;justify-content:center;background:#7a1f3d;border-color:#7a1f3d;color:#fff}
+#reset b{font-size:clamp(18px,3.2vh,28px)}
+#reset small{color:#fff}
+</style>
+</head>
+<body>
+<main id="grid"></main>
+<input type="file" id="photo" accept="image/*" hidden>
+<script>
+const K='#333',G='#9aa0a6',R='#c0392b',Y='#f2b705',B='#2468c4',W='#b5804a';
+const p=(d,c=K,w=6)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const f=(d,c=K)=>`<path d="${d}" fill="${c}"/>`;
+const o=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const drill=(c)=>f('M22 20h42q8 0 8 8v10q0 8-8 8H22z',c)+f('M38 46h18l-6 26H32z',K)+f('M28 72h28v12H28z',c)+f('M72 26h10v14H72z',G);
+const ITEMS=[
+['بڑی ڈرل + 2 برما','Bari drill + burma',drill(B)+p('M82 33h14',K,4)+p('M84 29l3 8M90 29l3 8',G,2)],
+['چھوٹی ڈرل','Choti drill',`<g transform="translate(12 12) scale(.76)">${drill(Y)}</g>`],
+['ڈرل چارجر','Drill charger',f('M18 46h64v36H18z',K)+f('M32 22h36v26H32z',B)+o(30,70,4,'#3c3')+p('M82 68q14 0 10-18',K,4)+f('M55 28l-12 16h8l-4 12 13-18h-8z',Y)],
+['2 پلاس','Pliers',p('M34 90q2-26 24-46',R,11)+p('M66 90q-2-26-24-46',R,11)+f('M38 46L34 14l13 4v26zM62 46l4-32-13 4v26z',G)+o(50,46,6,K)],
+['2 پیچ کس','Paich kas',`<g transform="rotate(45 50 50)">${f('M40 58h20v34q-10 8-20 0z',R)+f('M46 14h8v44h-8z',G)+f('M45 6h10l-2 10h-6z',K)}</g>`],
+['3 ہتھوڑی','Hathori',`<g transform="rotate(30 50 50)">${f('M44 30h12v62H44z',W)+f('M22 14h50l10 6v14l-10-2H22z',K)}</g>`],
+['2 انچ ٹیپ','Inch tape',f('M14 30q0-14 16-14h26q20 0 20 22v34H14z',Y)+o(44,44,15,K)+o(44,44,5,G)+f('M76 60h20v12H76z','#ffe27a')+p('M82 60v6M89 60v6M96 58v16',K,2)],
+['لیول','Level',f('M4 36h92v28H4z',Y)+f('M36 42h28v16H36z','#fff')+f('M40 45h20v10H40z','#9be35c')+p('M46 43v14M54 43v14',K,2)+o(17,50,6,K)+o(83,50,6,K)],
+['مارکر','Marker',`<g transform="rotate(45 50 50)">${f('M40 24h20v56H40z',B)+f('M40 80h20v14H40z',K)+f('M43 24l4-12h6l4 12z',G)+f('M47 12l3-8 3 8z',K)}</g>`],
+['پائپ کٹر','Pipe cutter',p('M62 20H38q-22 2-22 28t22 28h24',R,12)+o(64,24,13,G)+o(64,24,4,K)+o(56,74,7,K)+o(72,74,7,K)+p('M20 68L6 88',K,10)],
+['گرینڈر','Grinder',f('M38 40h50q8 0 8 10t-8 10H38z',B)+f('M18 34h24v32H18z',G)+f('M4 66h52v8H4z',K)+f('M10 62q20-22 40 0z',K)+p('M48 40q14-22 32 0',K,7)],
+['سیڑھی','Seerhi',p('M32 8L18 92M68 8l14 84',W,8)+p('M29 26h42M27 43h46M24 60h52M21 77h58',G,6)],
+['نیلی تار','Neeli taar',[34,27,20].map(r=>`<ellipse cx="50" cy="48" rx="${r+8}" ry="${r}" fill="none" stroke="${B}" stroke-width="4"/>`).join('')+p('M72 70q8 16 22 18',B,5)],
+['اضافی پائپ','Izafi pipe',p('M10 70L76 14M24 84L90 28',G,11)+o(10,70,6,K)+o(24,84,6,K)+p('M68 72h22M79 61v22',R,7)],
+['اضافی بریکٹ','Izafi bracket',f('M14 10h14v66H14z',G)+p('M28 26h38q10 0 10-12',K,9)+p('M28 66l32-38',K,6)+o(21,18,3,K)+o(21,68,3,K)+p('M62 74h24M74 62v24',R,7)],
+['اضافی سٹاپر','Izafi stopper',p('M4 46h44',G,12)+f('M40 34h14v24H40z',K)+o(68,46,17,W)+p('M62 80h24M74 68v24',R,7)]
+];
+const FILES={'Bari drill + burma':'Cordless Electric Drill.jpg','Choti drill':'CordlessDrill.jpg','Pliers':"Klein lineman's pliers.jpg",
+'Paich kas':'Klein Journeyman screwdrivers.jpg','Hathori':'Claw-hammer.jpg','Inch tape':'Stanley PowerLock tape measure.jpg','Level':'Tool-level.jpg',
+'Marker':'Sanford king size.jpg','Pipe cutter':'Pipecutter 20050728 001.jpg','Grinder':'AngleGrinder.jpg','Seerhi':'Step-ladder.JPG','Izafi pipe':'Steel pipe.jpg'};
+const web=n=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(n)+'?width=330';
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let done=store.get('hw_done2',{}),photos=store.get('hw_photos2',{}),picking,held=false,timer;
+const grid=document.getElementById('grid'),input=document.getElementById('photo');
+
+const icon=svg=>`<svg viewBox="0 0 100 100">${svg}</svg>`;
+function draw(){
+ grid.innerHTML=ITEMS.map(([ur,id,svg])=>{
+  const src=photos[id]||(FILES[id]&&web(FILES[id]));
+  return `<button data-i="${id}" class="${done[id]?'on':''}" aria-pressed="${!!done[id]}">${src?`<img src="${src.replace(/"/g,'&quot;')}" alt="">`:icon(svg)}<b dir="rtl">${ur}</b></button>`}).join('')+
+  `<button id="reset"><b dir="rtl">↺ نیا</b><small>${ITEMS.filter(x=>done[x[1]]).length} / ${ITEMS.length}</small></button>`;
+ // no internet or photo missing: show the drawing
+ grid.querySelectorAll('img').forEach(img=>img.onerror=()=>{img.outerHTML=icon(ITEMS.find(x=>x[1]===img.parentNode.dataset.i)[2])});
+}
+grid.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||held){held=false;return}
+ if(b.id==='reset')done={};else done[b.dataset.i]=!done[b.dataset.i];
+ store.set('hw_done2',done);draw();
+});
+// press and hold a tool to use your own photo
+grid.addEventListener('pointerdown',e=>{
+ held=false;const b=e.target.closest('button[data-i]');if(!b)return;
+ timer=setTimeout(()=>{held=true;picking=b.dataset.i;input.click()},700);
+});
+['pointerup','pointerleave','pointercancel'].forEach(n=>grid.addEventListener(n,()=>clearTimeout(timer)));
+grid.addEventListener('contextmenu',e=>{
+ e.preventDefault();const b=e.target.closest('button[data-i]');
+ if(b&&e.pointerType!=='touch'){picking=b.dataset.i;input.click()}
+});
+input.addEventListener('change',()=>{
+ const file=input.files[0];input.value='';if(!file)return;
+ const img=new Image(),url=URL.createObjectURL(file);
+ img.onload=()=>{
+  const s=Math.min(1,300/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  photos[picking]=c.toDataURL('image/jpeg',.8);store.set('hw_photos2',photos);URL.revokeObjectURL(url);held=false;draw();
+ };
+ img.src=url;
+});
+draw();
+</script>
+</body>
+</html>

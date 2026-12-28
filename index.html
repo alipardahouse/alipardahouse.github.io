@@ -2085,5 +2085,89 @@ document.addEventListener('DOMContentLoaded', function () {
         }, false);
     </script>
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ALI PARDA HOUSE PERSONAL NAV PASSWORD SYSTEM -->
+<script>
+(function () {
+
+  const PERSONAL_PASSWORD = "1234";
+  const SESSION_KEY = "APH_PERSONAL_ACCESS";
+
+  const protectedPages = [
+    "PERSONAL DATA.html",
+    "drive.html",
+    "prompts.html",
+    "bill.html",
+    "Checklist.html",
+    "countdown.html",
+    "aliparda360.html"
+  ];
+
+  document.addEventListener("click", function (e) {
+
+    const link = e.target.closest("#mobileNav a");
+
+    if (!link) return;
+
+    const href = link.getAttribute("href");
+
+    if (!protectedPages.includes(href)) return;
+
+    // Already unlocked in this browser session
+    if (sessionStorage.getItem(SESSION_KEY) === "unlocked") {
+      return;
+    }
+
+    e.preventDefault();
+
+    const enteredPassword = prompt(
+      "🔐 Ali Parda House Personal Access\n\nEnter your password:"
+    );
+
+    if (enteredPassword === null) return;
+
+    if (enteredPassword === PERSONAL_PASSWORD) {
+
+      sessionStorage.setItem(SESSION_KEY, "unlocked");
+
+      window.location.href = href;
+
+    } else {
+
+      alert("❌ Incorrect Password! Access Denied.");
+
+    }
+
+  }, true);
+
+})();
+</script>
+
+
+
+
+
+
+
+
+  
 </body>
 </html>

@@ -1,5 +1,5 @@
 
-name: Move Project Images to Our Work
+name: Move CA Images to Our Work
 
 on:
   workflow_dispatch:
@@ -18,13 +18,13 @@ jobs:
           ref: main
           fetch-depth: 1
 
-      - name: Move Project Images
+      - name: Move CA Images
         run: |
           mkdir -p "images/Our Work"
 
-          for i in {1..9}; do
-            source="images/Project${i}.jpg"
-            destination="images/Our Work/Project${i}.jpg"
+          for i in {1..53}; do
+            source="images/ca${i}.jpg"
+            destination="images/Our Work/ca${i}.jpg"
 
             if [ -f "$source" ]; then
               if [ -e "$destination" ]; then
@@ -33,9 +33,9 @@ jobs:
               fi
 
               git mv "$source" "$destination"
-              echo "Moved: $source"
+              echo "Moved: ca${i}.jpg"
             else
-              echo "Not found: $source"
+              echo "Not found: ca${i}.jpg"
             fi
           done
 
@@ -49,5 +49,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git commit -m "Move Project1-9 to Our Work"
+          git commit -m "Move CA images to Our Work"
           git push origin HEAD:main

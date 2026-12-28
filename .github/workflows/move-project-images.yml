@@ -1,0 +1,53 @@
+
+name: Move Project Images to Our Work
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  move-images:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Move Project Images
+        run: |
+          mkdir -p "images/Our Work"
+
+          for i in {1..9}; do
+            source="images/Project${i}.jpg"
+            destination="images/Our Work/Project${i}.jpg"
+
+            if [ -f "$source" ]; then
+              if [ -e "$destination" ]; then
+                echo "Destination already exists: $destination"
+                exit 1
+              fi
+
+              git mv "$source" "$destination"
+              echo "Moved: $source"
+            else
+              echo "Not found: $source"
+            fi
+          done
+
+      - name: Commit and Push
+        run: |
+          if git diff --cached --quiet; then
+            echo "No files to move."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git commit -m "Move Project1-9 to Our Work"
+          git push origin HEAD:main

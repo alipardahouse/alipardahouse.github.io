@@ -619,5 +619,98 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <section id="curtains-grid" dir="rtl"></section>
+
+<script>
+  async function loadCurtains() {
+    const grid = document.getElementById("curtains-grid");
+
+    try {
+      const res = await fetch("./data/curtains/index.json");
+      if (!res.ok) throw new Error("Missing index.json");
+      const files = await res.json(); // e.g. ["velvet-curtain.json"]
+
+      const items = await Promise.all(
+        files.map(async (file) => {
+          const r = await fetch(`./data/curtains/${file}`);
+          return r.ok ? r.json() : null;
+        })
+      );
+
+      const visible = items.filter(
+        (item) => item && item.available !== false && Number(item.pieces) > 0
+      );
+
+      if (!visible.length) {
+        grid.innerHTML = "<p>فی الحال کوئی پردہ اسٹاک میں موجود نہیں ہے۔</p>";
+        return;
+      }
+
+      grid.innerHTML = visible
+        .map((item) => {
+          const imgSrc = item.image ? `.${item.image}` : "";
+          const badge = item.one_time ? "<span>ون ٹائم اسٹاک</span>" : "";
+          return `
+            <article class="curtain-card">
+              ${imgSrc ? `<img src="${imgSrc}" alt="${item.title || ""}" loading="lazy">` : ""}
+              <h3>${item.title || ""}</h3>
+              ${item.code ? `<p>کوڈ: ${item.code}</p>` : ""}
+              <p>دستیاب پیسز: ${item.pieces}</p>
+              ${badge}
+            </article>
+          `;
+        })
+        .join("");
+    } catch (err) {
+      grid.innerHTML = "<p>اسٹاک لوڈ نہیں ہو سکا۔</p>";
+      console.error(err);
+    }
+  }
+
+  loadCurtains();
+</script>           
 </body>
 </html>

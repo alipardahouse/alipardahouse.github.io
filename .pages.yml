@@ -1,0 +1,34 @@
+Media:
+  input: images/stock
+  output: /images/stock
+content:
+  - name: curtains
+    label: تیار پردے (Stock)
+    type: collection
+    path: data/curtains
+    format: json
+    view:
+      fields: [title, pieces, available]
+    fields:
+      - name: title
+        label: پردے کا نام / ڈیزائن
+        type: string
+        required: true
+      - name: code
+        label: کوڈ / نمبر
+        type: string
+      - name: image
+        label: تصویر
+        type: image
+      - name: pieces
+        label: دستیاب پیسز (تعداد)
+        type: number
+        required: true
+      - name: one_time
+        label: صرف ون ٹائم اسٹاک؟
+        type: boolean
+        default: false
+      - name: available
+        label: اسٹاک میں موجود ہے؟
+        type: boolean
+        default: true

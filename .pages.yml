@@ -1,6 +1,7 @@
-Media:
+media:
   input: images/stock
   output: /images/stock
+
 content:
   - name: curtains
     label: تیار پردے (Stock)
